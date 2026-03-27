@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+
+    <!--
+    ┌─────────────────────────────── Column guide ────────────────────────────────────────────────┐
+    │                                                                                              │
+    │  2026-03-27 07:58:02.962  INFO   3885550  [SimpleAsyncTaskExecutor-1]  c.d.r.p.Foo  : msg   │
+    │  ─────────────────────── ──────  ───────  ────────────────────────────  ───────────  ─────  │
+    │  timestamp                level  PID      thread name                   logger        msg   │
+    │                                                                                              │
+    │  timestamp  : when the log was written                                                       │
+    │  level      : TRACE < DEBUG < INFO < WARN < ERROR                                            │
+    │  PID        : OS process ID — useful to distinguish multiple running instances               │
+    │  thread     : which thread produced the log                                                  │
+    │               RabbitMQ listener threads follow the pattern:                                  │
+    │               [rabbitmq-consumer] = application name (from spring.application.name)          │
+    │               [ntContainer#7-1]   = TRUNCATED thread name (Spring Boot caps at 15 chars)    │
+    │               Full name would be: RabbitListenerEndpointContainer#7-1                       │
+    │               #7 = the 8th @RabbitListener registered, -1 = first thread in that container  │
+    │  logger     : abbreviated class name (1 char per package, full class name)                   │
+    │               c.d.r.p.WorkQueueListener = com.datmt.rabbitmqconsumer.pattern04_workqueue    │
+    │  msg        : your log message                                                               │
+    └──────────────────────────────────────────────────────────────────────────────────────────────┘
+
+    Changes from Spring Boot default:
+      - thread name width: 15 → 40 chars (no more truncated listener container names)
+      - logger width: 40 → 50 chars
+      - colors added per semantic part
+    -->
+
+    <springProperty scope="context" name="appName" source="spring.application.name"/>
+
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>
+                %d{yyyy-MM-dd HH:mm:ss.SSS} %highlight(%-5level) %magenta(${PID:- }) --- [%yellow(%-40.40t)] %cyan(%-50.50logger{49}) : %m%n
+            </pattern>
+        </encoder>
+    </appender>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+
+    <logger name="com.datmt.rabbitmqconsumer" level="DEBUG"/>
+
+</configuration>

@@ -6,6 +6,7 @@ import org.springframework.amqp.rabbit.connection.ConnectionFactory;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
 
 /**
  * Pattern 11 - Publisher Confirms + Returns
@@ -51,8 +52,21 @@ public class PubConfirmConfig {
     }
 
     /**
-     * A dedicated RabbitTemplate with confirm and returns callbacks configured.
-     * We use a named bean so we don't override the default template used by other patterns.
+     * Default RabbitTemplate used by all other patterns (no confirm/returns callbacks).
+     *
+     * WHY this is needed: defining any RabbitTemplate @Bean suppresses Spring Boot's
+     * auto-configured one (@ConditionalOnMissingBean). Without this, confirmedRabbitTemplate
+     * would be injected everywhere and its callbacks would fire for ALL patterns' messages.
+     */
+    @Bean
+    @Primary
+    RabbitTemplate rabbitTemplate(ConnectionFactory connectionFactory) {
+        return new RabbitTemplate(connectionFactory);
+    }
+
+    /**
+     * Pattern 11 only: RabbitTemplate with confirm and returns callbacks.
+     * Injected exclusively into PubConfirmController via @Qualifier.
      */
     @Bean("confirmedRabbitTemplate")
     RabbitTemplate confirmedRabbitTemplate(ConnectionFactory connectionFactory) {
